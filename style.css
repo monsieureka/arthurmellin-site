@@ -114,4 +114,52 @@ footer{text-align:center}footer p{margin:10px 0}.big{font-size:clamp(26px,3.4vw,
 .devis input,.devis select,.devis textarea{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:2px;padding:.7rem;width:100%;box-sizing:border-box}
 .devis select option{color:#111}
 .devis .miel{position:absolute;left:-9999px;width:1px;height:1px}
-.echelle>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}.echelle figure{margin:0}.echelle svg{width:100%;height:auto;display:block}
+.echelle>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,440px));gap:1.5rem;margin-top:26px}.echelle figure{margin:0}.echelle svg{width:100%;height:auto;display:block}
+
+/* corrections de l'audit du 26/12 (equipe/audit-design.md) */
+.hero{height:auto;min-height:max(520px,100vh);padding-top:96px}
+@supports(height:100svh){.hero{min-height:max(520px,100svh)}}
+.hero .t{padding-bottom:max(32px,9vh)}.hero h1{font-size:clamp(32px,min(5vw,8.5vh),68px);max-width:19ch;line-height:1.1;letter-spacing:-.005em}
+@media(max-width:860px){.hero{padding-top:128px}.hero h1{font-size:clamp(28px,8.5vw,34px)}}
+@media(min-width:861px) and (max-width:1060px){header.nav{gap:12px;padding-inline:2vw}header.nav nav{gap:12px;font-size:11px;letter-spacing:.06em}.logo{font-size:15px;letter-spacing:.06em}.nav .quote{padding:6px 9px}}
+section{scroll-margin-top:40px}
+@media(max-width:860px){section,.photo{scroll-margin-top:120px}}
+.intro .lead~p{margin-top:22px}.panel .note+.cta{margin-top:20px}#devis-ko+p{margin-top:28px}h2+p{margin-top:12px}.devis input,.devis select{min-height:3.2rem}
+footer .btn{color:#e9e4da}footer .btn.ghost{color:#cfc8ba}footer .btn:hover{color:#0d0c0a}
+.pro summary{padding:5px 0}
+@media print{.lead,.grid figcaption,.set figcaption,.txt p{color:#000}}
+
+/* accrochage, cartel, mouvement */
+.hero:after{background:linear-gradient(90deg,#0d0c0a8c,transparent 62%),linear-gradient(transparent 50%,#0d0c0a)}
+.grid{column-gap:clamp(14px,2.2vw,34px);margin-top:40px}.grid figure{margin-bottom:clamp(18px,2.6vw,38px)}
+.grid figcaption,.set figcaption{font:italic 15px/1.4 Georgia,"Times New Roman",serif;color:#cfc8ba;padding:12px 2px 0}
+@media(hover:hover) and (pointer:fine){figure .fav{opacity:0;transition:opacity .25s}figure:hover .fav,figure:focus-within .fav,figure .fav[aria-pressed=true]{opacity:1}}
+.places:has(small){grid-template-columns:repeat(4,1fr)}.places:has(small) a{aspect-ratio:3/2}
+.places img{transition:transform 1.2s cubic-bezier(.2,.6,.2,1)}.places a:hover img,.places a:focus-visible img{transform:scale(1.05)}
+@media(max-width:860px){.places:has(small){grid-template-columns:1fr 1fr;gap:10px}.places:has(small) b{left:12px;bottom:28px;font-size:18px}.places:has(small) small{left:12px;font-size:12px}}
+.panel dl{grid-template-columns:8.5em 1fr;gap:0;border-bottom:1px solid #2a261f}.panel dt,.panel dd{border-top:1px solid #2a261f;padding:9px 0}
+.panel dt{font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding-top:11px}.panel .auth{color:#a99c80}
+.echelle figcaption{font-size:14px;color:#b9b19f;padding-top:10px}
+header.nav{transition:transform .3s}
+@media(max-width:860px){header.nav.off:not(:focus-within){transform:translateY(-100%)}}
+.faq summary{list-style:none;position:relative;padding-right:36px}.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:4px;top:0;color:#c8ae7e;font:300 24px/1 Georgia,serif}.faq details[open] summary:after{content:"−"}
+footer{background:#0a0908;padding-top:11vh}footer .big:before{content:"";display:block;width:48px;height:1px;background:#c8ae7e;margin:0 auto 28px}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){.grid figure,.set figure,.places a,.steps li{animation:apparait linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
+ .hero>picture img{animation:respire 24s ease-out both}
+ #tour img.vu{animation:fondu 1.4s ease both,approche 7s linear both}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}header.nav,.places img{transition:none}}
+@keyframes apparait{from{opacity:.001;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes respire{from{transform:scale(1.08)}to{transform:none}}
+@keyframes fondu{from{opacity:0}to{opacity:1}}@keyframes approche{from{transform:scale(1)}to{transform:scale(1.035)}}
+.hero{overflow:hidden}
+#tour{position:fixed;inset:0;z-index:40;background:#060605;display:flex;flex-direction:column;align-items:center;padding:3vh 3vw 2vh}
+#tour img{flex:1;min-height:0;width:100%;object-fit:contain}#tour p{margin:14px 0 8px;font:italic 17px Georgia,serif;text-align:center}
+#tour div{display:flex;gap:10px}#tour button{width:46px;height:46px;border-radius:50%;border:1px solid #4a443a;background:none;color:#e9e4da;cursor:pointer;font-size:15px}
+#tour button:hover,#tour button:focus-visible{border-color:#c8ae7e;color:#c8ae7e}
+button.btn{font-family:inherit}
+.hero>picture img{object-position:right bottom;transform-origin:right bottom}
+.hero .btn{vertical-align:top}
