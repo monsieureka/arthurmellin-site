@@ -186,6 +186,26 @@
     $$("main .cta").forEach(x => veille.observe(x));
   }
 
+  // Salle simulée : la pièce suit la souris, les boutons changent le format et le cadre
+  $$(".echelle").forEach(sec => {
+    const salle = sec.querySelector(".salle");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const tourne = (x, y) => { salle.style.setProperty("--ry", x); salle.style.setProperty("--rx", y); };
+      salle.addEventListener("pointermove", ev => {
+        const r = salle.getBoundingClientRect();
+        tourne(((ev.clientX - r.left) / r.width - .5) * 9, -((ev.clientY - r.top) / r.height - .5) * 4);
+      });
+      salle.addEventListener("pointerleave", () => tourne(0, 0));
+    }
+    sec.querySelector(".reglages").addEventListener("click", ev => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      [...b.parentNode.children].forEach(x => x.classList.toggle("on", x === b));
+      salle.style.setProperty(b.parentNode.dataset.p, b.dataset.v);
+      if (b.parentNode.dataset.p === "--l") salle.classList.toggle("pres", !!b.dataset.pres);
+    });
+  });
+
   const partage = new URLSearchParams(location.search).get("s");
   if (partage) { sel = [...new Set([...sel, ...partage.split(",").filter(x => /^[A-Z]\d{4}$/.test(x))])]; ecrire(sel); history.replaceState(null, "", location.pathname); }
   maj();
