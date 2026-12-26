@@ -1,0 +1,22 @@
+name: Contrôle du site
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pages, certificat et formulaire
+        run: |
+          set -e
+          B=https://www.arthurmellin.fr
+          for p in / /en/ /devis.html /en/quote.html /confidentialite.html /sitemap.xml /llms.txt /robots.txt /img/P0200.jpg; do
+            echo "$p"; curl -fsS --retry 3 --retry-delay 20 -o /dev/null "$B$p"
+          done
+          curl -fsS "$B/devis.html" | grep -q 'id="devis"'
+          curl -fsS "$B/site.js" | grep -q 'formsubmit.co/ajax/'
+          # échoue 14 jours avant l'expiration du certificat
+          echo | openssl s_client -servername www.arthurmellin.fr -connect www.arthurmellin.fr:443 2>/dev/null | openssl x509 -noout -checkend 1209600
