@@ -21,3 +21,4 @@ body.p-visite{margin:0;overflow:hidden;background:#000}body.p-visite .nav,body.p
 #a{position:fixed;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#000a;padding:5px 14px;border-radius:99px;z-index:2;font-size:12px;pointer-events:none}
 .p-visite #h{z-index:3}.p-visite #quitter{position:fixed;top:52px;left:12px;z-index:3;background:#000a;color:#ece6da;padding:8px 14px;border-radius:99px;text-decoration:none}
 .p-visite h1{position:fixed;top:56px;right:14px;z-index:2;margin:0;font:600 13px Georgia,serif;letter-spacing:.08em;background:#000a;padding:7px 14px;border-radius:99px;pointer-events:none}
+.mur,.fin{background-color:#b9b4aa}.sol{background-color:#3b2b1f}.o{background-color:#f5f2ea}
