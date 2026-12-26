@@ -114,3 +114,4 @@ footer{text-align:center}footer p{margin:10px 0}.big{font-size:clamp(26px,3.4vw,
 .devis input,.devis select,.devis textarea{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:2px;padding:.7rem;width:100%;box-sizing:border-box}
 .devis select option{color:#111}
 .devis .miel{position:absolute;left:-9999px;width:1px;height:1px}
+.echelle>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}.echelle figure{margin:0}.echelle svg{width:100%;height:auto;display:block}
