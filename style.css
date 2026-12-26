@@ -326,4 +326,4 @@ body.p-serie .txt:not(.fin) :is(p,li){font:400 clamp(17px,1.4vw,20px)/1.7 Georgi
 body.p-serie .txt:not(.fin)>*{margin-top:0}
 .apropos{max-width:860px;margin-inline:auto;text-align:center}.apropos p{margin-inline:auto}
 
-@media(max-width:860px){.p-oeuvre .panel>.auth+.cta{display:none}}
+@media(max-width:860px){.p-oeuvre .panel>.auth+.cta{display:none}.dock.cache{display:none}}

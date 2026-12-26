@@ -175,6 +175,17 @@
     montrer(); jouer(!calme); pause.focus();
   };
 
+  // La barre « devis » s'efface quand un autre bouton « devis » est déjà à l'écran
+  const dock = $(".dock");
+  if (dock && "IntersectionObserver" in window) {
+    const vus = new Set();
+    const veille = new IntersectionObserver(es => {
+      es.forEach(x => x.isIntersecting ? vus.add(x.target) : vus.delete(x.target));
+      dock.classList.toggle("cache", vus.size > 0);
+    });
+    $$("main .cta").forEach(x => veille.observe(x));
+  }
+
   const partage = new URLSearchParams(location.search).get("s");
   if (partage) { sel = [...new Set([...sel, ...partage.split(",").filter(x => /^[A-Z]\d{4}$/.test(x))])]; ecrire(sel); history.replaceState(null, "", location.pathname); }
   maj();
