@@ -1,14 +1,19 @@
 (()=>{
 const s=document.getElementById('s'),m=document.getElementById('m'),$=i=>document.getElementById(i);
 const OEUVRES=JSON.parse(document.getElementById('oeuvres').textContent);
-const PAS=330,DEP=560,MAX=DEP+PAS*(OEUVRES.length-1),FIN=MAX+650;
+const PAS=330,DEP=700,pos=[],portes=[];
+let fond=DEP;
+OEUVRES.forEach((o,i)=>{if(!i||o[4]!==OEUVRES[i-1][4]){if(i)fond+=320;portes.push([fond-230,o[4]])}pos.push(fond);fond+=PAS});
+const MAX=pos[pos.length-1],FIN=MAX+650;
+const proche=d=>pos.reduce((m,p,i)=>Math.abs(p-d)<Math.abs(pos[m]-d)?i:m,0);
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=(c,t,d=m)=>{const e=document.createElement('div');e.className=c;e.style.transform=t;d.append(e);return e};
 const segs=[];
 for(let k=0;k*400<FIN;k++){const z=-k*400-200;segs.push([z,[el('mur',`translate3d(-350px,0,${z}px) rotateY(90deg)`),el('mur',`translate3d(350px,0,${z}px) rotateY(-90deg)`),el('sol',`translate3d(0,258px,${z}px) rotateX(90deg)`),el('plafond',`translate3d(0,-258px,${z}px) rotateX(-90deg)`)]])}
-el('fin',`translate3d(0,0,${-Math.ceil(FIN/400)*400}px)`).textContent='ARTHUR MELLIN';
+const bout=el('fin',`translate3d(0,0,${-Math.ceil(FIN/400)*400}px)`);bout.append('ARTHUR MELLIN',Object.assign(document.createElement('a'),{href:m.dataset.devis,textContent:m.dataset.cta}));
+const arches=portes.map(([d,nom])=>{const z=-d,n=[el('linteau',`translate3d(0,-214px,${z}px)`),el('pilier',`translate3d(-318px,0,${z}px)`),el('pilier',`translate3d(318px,0,${z}px)`)];n[0].textContent=nom;return{z,n}});
 const oeuvres=OEUVRES.map(([src,lien,titre,r],i)=>{
-  const cote=i%2?1:-1,z=-(DEP+PAS*i),w=r>=1?Math.min(300,230*r):250*r,h=w/r;
+  const cote=i%2?1:-1,z=-pos[i],w=r>=1?Math.min(300,230*r):250*r,h=w/r;
   const e=el('o',`translate3d(${cote*346}px,-12px,${z}px) rotateY(${-cote*90}deg)`);
   e.style.setProperty('--w',w+40+'px');e.style.setProperty('--h',h+40+'px');
   const pose=(c,x,y,dz=0)=>{const n=el(c,`translate3d(${cote*x}px,${y}px,${z+dz}px) rotateY(${-cote*90}deg)`);return n};
@@ -20,10 +25,15 @@ const taille=()=>{P=Math.max(innerWidth*.55,innerHeight*.6);s.style.perspective=
 function approche(i){const o=oeuvres[i];choisi=i;
   const d=Math.max(o.w*P/(innerWidth*.86),o.h*P/(innerHeight*.66));
   but={x:o.cote*(346-d),z:o.z,yaw:o.cote*90};$('t').textContent=o.titre;$('ret').hidden=$('voir').hidden=false}
+let guide=null;
+function arret(){if(!guide)return;clearInterval(guide);guide=null;$('gui').textContent=$('gui').dataset.go}
+$('gui').onclick=()=>{if(guide)return arret();let i=choisi===null?proche(marche+380):choisi;approche(i);
+  guide=setInterval(()=>approche((choisi===null?0:choisi+1)%oeuvres.length),4800);$('gui').textContent=$('gui').dataset.stop};
+for(const t of ['wheel','keydown','pointerdown'])addEventListener(t,e=>{if(e.target.id!=='gui')arret()},{passive:true});
 function sortir(){if(choisi===null)return;marche=-oeuvres[choisi].z-380;choisi=null;$('ret').hidden=$('voir').hidden=true;avance(0)}
 function avance(d){marche=Math.min(MAX,Math.max(0,marche+d));if(choisi===null)but={x:0,z:-marche,yaw:0};
-  const i=Math.round((marche+380-DEP)/PAS);if(choisi===null)$('t').textContent=oeuvres[i]?oeuvres[i].titre:''}
-function voisin(d){if(choisi===null)avance(d*PAS);else approche((choisi+d+oeuvres.length)%oeuvres.length)}
+  const i=proche(marche+380);if(choisi===null)$('t').textContent=oeuvres[i]?oeuvres[i].titre:''}
+function voisin(d){if(choisi===null)avance(pos[Math.min(pos.length-1,Math.max(0,proche(marche+380)+d))]-380-marche);else approche((choisi+d+oeuvres.length)%oeuvres.length)}
 $('av').onclick=()=>voisin(1);$('rec').onclick=()=>voisin(-1);$('ret').onclick=sortir;
 $('voir').onclick=()=>location.assign(oeuvres[choisi].lien);
 addEventListener('wheel',e=>{if(choisi!==null){if(Math.abs(e.deltaY)>30)sortir();return}avance(e.deltaY*1.3)},{passive:true});
@@ -40,6 +50,9 @@ function image(t){const k=calme?1:1-Math.exp(-(t-t0)/230);t0=t;
   for(const o of oeuvres)if(o.z>cam.z-2600&&o.images[0].dataset.src){for(const n of o.images){n.src=n.dataset.src;delete n.dataset.src}}
   for(const [z,es] of segs){const v=z<cam.z+420&&z>cam.z-6000?'':'hidden';for(const e of es)e.style.visibility=v}
   for(const o of oeuvres){const v=o.z<cam.z+60&&o.z>cam.z-6000?'':'hidden';for(const n of o.tout)n.style.visibility=v}
+  for(const a of arches){const v=a.z<cam.z&&a.z>cam.z-6000&&choisi===null?'':'hidden';for(const n of a.n)n.style.visibility=v}
   requestAnimationFrame(image)}
-addEventListener('resize',taille);taille();avance(0);requestAnimationFrame(image);
+addEventListener('resize',taille);taille();avance(0);
+const vise=oeuvres.findIndex(o=>location.hash&&o.lien.includes('photo-'+location.hash.slice(1)+'.'));
+if(vise>=0){marche=pos[vise]-380;approche(vise)}requestAnimationFrame(image);
 })();
