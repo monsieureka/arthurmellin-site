@@ -1,0 +1,45 @@
+(()=>{
+const s=document.getElementById('s'),m=document.getElementById('m'),$=i=>document.getElementById(i);
+const OEUVRES=JSON.parse(document.getElementById('oeuvres').textContent);
+const PAS=330,DEP=560,MAX=DEP+PAS*(OEUVRES.length-1),FIN=MAX+650;
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el=(c,t,d=m)=>{const e=document.createElement('div');e.className=c;e.style.transform=t;d.append(e);return e};
+const segs=[];
+for(let k=0;k*400<FIN;k++){const z=-k*400-200;segs.push([z,[el('mur',`translate3d(-350px,0,${z}px) rotateY(90deg)`),el('mur',`translate3d(350px,0,${z}px) rotateY(-90deg)`),el('sol',`translate3d(0,258px,${z}px) rotateX(90deg)`),el('plafond',`translate3d(0,-258px,${z}px) rotateX(-90deg)`)]])}
+el('fin',`translate3d(0,0,${-Math.ceil(FIN/400)*400}px)`).textContent='ARTHUR MELLIN';
+const oeuvres=OEUVRES.map(([src,lien,titre,r],i)=>{
+  const cote=i%2?1:-1,z=-(DEP+PAS*i),w=r>=1?Math.min(300,230*r):250*r,h=w/r;
+  const e=el('o',`translate3d(${cote*346}px,-12px,${z}px) rotateY(${-cote*90}deg)`);
+  e.style.setProperty('--w',w+40+'px');e.style.setProperty('--h',h+40+'px');
+  const pose=(c,x,y,dz=0)=>{const n=el(c,`translate3d(${cote*x}px,${y}px,${z+dz}px) rotateY(${-cote*90}deg)`);return n};
+  const halo=pose('halo',348,0);const cartel=pose('cartel',346,34,-cote*((w+40)/2+52));cartel.append(Object.assign(document.createElement('b'),{textContent:titre}),document.createElement('br'),'Arthur Mellin');
+  const reflet=pose('reflet',346,528);reflet.style.setProperty('--w',w+40+'px');reflet.style.setProperty('--h',h+40+'px');const image=(d,alt)=>{const n=new Image();n.alt=alt;n.dataset.src=src;d.append(n);return n};const im2=image(reflet,'');
+  const im1=image(e,titre);e.dataset.i=i;return{lien,titre,images:[im1,im2],cote,z,w:w+40,h:h+40,e,tout:[e,halo,cartel,reflet]}});
+let P=1,but={x:0,z:0,yaw:0},cam={x:0,z:0,yaw:0},choisi=null,marche=0,regard=0;
+const taille=()=>{P=Math.max(innerWidth*.55,innerHeight*.6);s.style.perspective=P+'px';if(choisi!==null)approche(choisi)};
+function approche(i){const o=oeuvres[i];choisi=i;
+  const d=Math.max(o.w*P/(innerWidth*.86),o.h*P/(innerHeight*.66));
+  but={x:o.cote*(346-d),z:o.z,yaw:o.cote*90};$('t').textContent=o.titre;$('ret').hidden=$('voir').hidden=false}
+function sortir(){if(choisi===null)return;marche=-oeuvres[choisi].z-380;choisi=null;$('ret').hidden=$('voir').hidden=true;avance(0)}
+function avance(d){marche=Math.min(MAX,Math.max(0,marche+d));if(choisi===null)but={x:0,z:-marche,yaw:0};
+  const i=Math.round((marche+380-DEP)/PAS);if(choisi===null)$('t').textContent=oeuvres[i]?oeuvres[i].titre:''}
+function voisin(d){if(choisi===null)avance(d*PAS);else approche((choisi+d+oeuvres.length)%oeuvres.length)}
+$('av').onclick=()=>voisin(1);$('rec').onclick=()=>voisin(-1);$('ret').onclick=sortir;
+$('voir').onclick=()=>location.assign(oeuvres[choisi].lien);
+addEventListener('wheel',e=>{if(choisi!==null){if(Math.abs(e.deltaY)>30)sortir();return}avance(e.deltaY*1.3)},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')sortir();if(['ArrowUp','ArrowRight'].includes(e.key))voisin(1);if(['ArrowDown','ArrowLeft'].includes(e.key))voisin(-1)});
+let appui=null;
+s.onpointerdown=e=>appui={x:e.clientX,y:e.clientY,dy:e.clientY,n:0,cible:e.target.closest('.o')};
+s.onpointermove=e=>{regard=(e.clientX/innerWidth-.5)*16;if(appui){const d=e.clientY-appui.dy;appui.dy=e.clientY;appui.n+=Math.abs(d);if(choisi===null&&appui.n>8)avance(d*3)}};
+s.onpointerup=()=>{if(appui&&appui.n<9){if(appui.cible)approche(+appui.cible.dataset.i);else sortir()}appui=null};
+let t0=performance.now();
+function image(t){const k=calme?1:1-Math.exp(-(t-t0)/230);t0=t;
+  for(const a of ['x','z','yaw'])cam[a]+=(but[a]-cam[a])*k;
+  const yaw=cam.yaw+(choisi===null&&!calme?regard:0);
+  m.style.transform=`translateZ(${P}px) rotateY(${yaw}deg) translate3d(${-cam.x}px,0,${-cam.z}px)`;
+  for(const o of oeuvres)if(o.z>cam.z-2600&&o.images[0].dataset.src){for(const n of o.images){n.src=n.dataset.src;delete n.dataset.src}}
+  for(const [z,es] of segs){const v=z<cam.z+420&&z>cam.z-6000?'':'hidden';for(const e of es)e.style.visibility=v}
+  for(const o of oeuvres){const v=o.z<cam.z+60&&o.z>cam.z-6000?'':'hidden';for(const n of o.tout)n.style.visibility=v}
+  requestAnimationFrame(image)}
+addEventListener('resize',taille);taille();avance(0);requestAnimationFrame(image);
+})();
