@@ -1,0 +1,31 @@
+name: Contrôle SEO
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,pathlib
+          B="https://www.arthurmellin.fr"; sm=pathlib.Path("sitemap.xml").read_text(); bad=[]
+          for f in pathlib.Path(".").rglob("*.html"):
+              h=f.read_text(encoding="utf-8"); r=re.search(r'name="robots" content="([^"]*)"',h)
+              if f.name=="404.html" or (r and "noindex" in r[1]): continue
+              p=f.as_posix(); u=B+"/"+(p[:-10] if p.endswith("index.html") else p)
+              if f'rel="canonical" href="{u}"' not in h or h.count('rel="alternate" hreflang=')<3 or "<h1" not in h or u not in sm: bad.append(p)
+          if bad: raise SystemExit("En erreur : "+" ".join(bad[:20]))
+          PY
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh issue create --title "Référencement - contrôle en échec ($(date -u +%F))" --body "@monsieureka $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
