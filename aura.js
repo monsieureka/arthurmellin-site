@@ -28,7 +28,10 @@ if(lien&&!document.body.classList.contains('p-devis')){
   if(!d){d=document.createElement('div');d.className='dock';d.innerHTML='<a class="cta"></a>';document.body.append(d);d.firstChild.href=lien.href}
   d.classList.add('aura');const a=d.querySelector('a');a.textContent=en?'Request a quote':'Demander un devis';
   const s=document.createElement('span');s.textContent=en?'Print or framed, total price before you commit':'Tirage ou encadré, prix total avant tout engagement';d.prepend(s);
-  const voir=()=>d.classList.toggle('vu',scrollY>innerHeight*.6&&innerHeight+scrollY<document.body.scrollHeight-260);
+  const mur=document.querySelector('.accrochage');
+  const bandes=[...document.querySelectorAll('.band .cta')];
+  const libre=()=>{if(bandes.some(b=>{const r=b.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}))return false;if(!mur)return true;const r=mur.getBoundingClientRect();return r.top>innerHeight*.7||r.bottom<innerHeight*.6};
+  const voir=()=>d.classList.toggle('vu',libre()&&scrollY>innerHeight*.6&&innerHeight+scrollY<document.body.scrollHeight-260);
   addEventListener('scroll',voir,{passive:true});voir();
 }
 if(HTMLScriptElement.supports?.('speculationrules')){const r=document.createElement('script');r.type='speculationrules';
