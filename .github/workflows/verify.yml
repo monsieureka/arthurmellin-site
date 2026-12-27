@@ -1,0 +1,28 @@
+name: verify
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liens internes, fichiers et sitemap
+        run: |
+          python3 - <<'PY'
+          import glob, os, re, sys
+          def existe(u):
+              u = u.lstrip("/")
+              if u == "" or u.endswith("/"):
+                  u += "index.html"
+              return os.path.exists(u)
+          pages = glob.glob("**/*.html", recursive=True)
+          casses = [(f, u) for f in pages for u in re.findall(r'(?:href|src)="(/(?!/)[^"#?]*)', open(f, encoding="utf-8").read()) if not existe(u)]
+          urls = re.findall(r"<loc>https://www\.arthurmellin\.fr(/[^<]*)</loc>", open("sitemap.xml", encoding="utf-8").read())
+          absentes = [u for u in urls if not existe(u)]
+          print(len(pages), "pages,", len(urls), "adresses du sitemap")
+          print("liens cassés :", casses[:20])
+          print("adresses absentes :", absentes[:20])
+          sys.exit(1 if casses or absentes or len(urls) < 200 else 0)
+          PY
