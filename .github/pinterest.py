@@ -14,13 +14,22 @@ def flux(file, maintenant=None):
     maintenant = maintenant or datetime.datetime.now(datetime.timezone.utc)
     debut = datetime.date.fromisoformat(file["debut"])
     sorties = max(0, (maintenant.date() - debut).days + 1) * PAR_JOUR
+    sorties_en = max(0, (maintenant.date() - datetime.date.fromisoformat(file.get("debut_en", file["debut"]))).days + 1) * PAR_JOUR
+
+    def jour(depart, n, heure):
+        d = datetime.date.fromisoformat(depart) + datetime.timedelta(days=n // PAR_JOUR)
+        return datetime.datetime.combine(d, datetime.time(heure + 10 * (n % PAR_JOUR)), datetime.timezone.utc)
+
+    fr = [(jour(file["debut"], n, 7), f"{BASE}/photo-{e['id']}.html", f"{BASE}/photo-{e['id']}.html", f"{BASE}/pin/{e['id']}.jpg", e)
+          for n, e in list(enumerate(file["photos"][:sorties]))[-GARDEES:]]
+    # épingles anglaises : image au titre anglais, lien suivi dans GoatCounter
+    en = [(jour(file["debut_en"], n, 5), e["url"] + "?utm_source=pinterest&utm_campaign=en", e["guid"], f"{BASE}/pin-en/{e['id']}.jpg", e)
+          for n, e in list(enumerate(file.get("en", [])[:sorties_en]))[-GARDEES:]]
     lignes = []
-    for n, e in reversed(list(enumerate(file["photos"][:sorties]))[-GARDEES:]):
-        jour = datetime.datetime.combine(debut + datetime.timedelta(days=n // PAR_JOUR), datetime.time(7 + 10 * (n % PAR_JOUR)), datetime.timezone.utc)
-        url, image = f"{BASE}/photo-{e['id']}.html", f"{BASE}/pin/{e['id']}.jpg"
+    for quand, url, guid, image, e in sorted(fr + en, key=lambda x: x[0], reverse=True):
         lignes.append(
-            f"<item><title>{escape(e['titre'])}</title><link>{url}</link><guid>{url}</guid>"
-            f"<pubDate>{format_datetime(jour)}</pubDate><description>{escape(e['texte'])}</description>"
+            f"<item><title>{escape(e['titre'])}</title><link>{escape(url)}</link><guid>{escape(guid)}</guid>"
+            f"<pubDate>{format_datetime(quand)}</pubDate><description>{escape(e['texte'])}</description>"
             f'<enclosure url="{image}" type="image/jpeg" length="{e["octets"]}"/>'
             f'<media:content url="{image}" medium="image" type="image/jpeg"/></item>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
