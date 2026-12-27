@@ -1,0 +1,43 @@
+name: Rapport hebdomadaire
+# Dépôt public : état technique seulement, jamais de chiffres d'audience ni de demandes.
+on:
+  schedule:
+    - cron: "40 6 * * 1"
+  workflow_dispatch:
+permissions:
+  issues: write
+  actions: write
+jobs:
+  rapport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Garder les automatismes actifs
+        # GitHub coupe les tâches planifiées d'un dépôt public après 60 jours sans activité
+        run: |
+          for w in controle.yml pinterest.yml hebdo.yml; do gh workflow enable "$w"; done
+      - name: Vérifier les pages et écrire le rapport
+        run: |
+          B=https://www.arthurmellin.fr
+          total=0; erreurs=0; ko=""
+          for u in $(curl -fsS $B/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g'); do
+            total=$((total+1))
+            curl -fsS --retry 3 --retry-delay 5 -o /dev/null "$u" || { erreurs=$((erreurs+1)); ko="$ko $u"; }
+          done
+          depuis=$(date -u -d '7 days ago' +%F)
+          {
+            echo "@monsieureka"
+            echo
+            echo "- Pages du plan du site : $total, en erreur : $erreurs $ko"
+            for w in controle.yml pinterest.yml; do
+              echo "- $w, 7 jours : $(gh run list -w $w --created ">=$depuis" -L 100 --json conclusion -q '"\(length) passages, \(map(select(.conclusion=="failure"))|length) échec(s)"')"
+            done
+            echo
+            echo "Visites : https://arthurmellin.goatcounter.com"
+            echo "Google : https://search.google.com/search-console?resource_id=sc-domain%3Aarthurmellin.fr"
+          } > corps.md
+          gh issue create --title "Rapport de la semaine ($(date -u +%F))" --body-file corps.md
+          [ "$total" -gt 0 ] && [ "$erreurs" -eq 0 ]
