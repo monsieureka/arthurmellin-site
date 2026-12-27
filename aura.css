@@ -27,3 +27,5 @@ body:not(.p-accueil) .hero:after{background:radial-gradient(90% 70% at 50% 40%,t
 .p-visite .halo{filter:brightness(1.25) sepia(.3)}
 .p-visite .linteau{background:linear-gradient(#05060b,#12131c);color:var(--or);text-shadow:0 0 22px var(--or)}.p-visite .pilier{background:linear-gradient(90deg,#05060b,#1b1c27,#05060b)}
 @media(prefers-reduced-motion:reduce){.hero picture img{animation:none}.rv{opacity:1;transform:none;filter:none}}
+/* accueil : la photo reste telle quelle (demande d’Arthur, 2026-12-27) */
+.p-accueil .hero>picture img{animation:none}
