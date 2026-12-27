@@ -132,6 +132,8 @@ Formats : jusqu’à environ 45 × 30 cm selon le cadrage ; cadre noir, blanc ou
 - [Le Cygne bleu](https://www.arthurmellin.fr/photo-N0408.html): Un cygne en silhouette sur un lac bleu aux reflets argentés.
 - [La Mer entre les pins](https://www.arthurmellin.fr/photo-N0411.html): La mer claire vue entre des branches de pins sombres, en noir et blanc.
 - [Les Créneaux aux oiseaux](https://www.arthurmellin.fr/photo-N0412.html): L’angle d’un mur crénelé où se posent des oiseaux, sous un ciel voilé, en noir et blanc.
+- [La Mer de brume](https://www.arthurmellin.fr/photo-N0513.html): Crêtes de montagnes qui émergent d’une brume dorée, sous un grand ciel clair.
+- [Les Cimes blanches](https://www.arthurmellin.fr/photo-N0516.html): Sommets enneigés derrière une bande de rochers sombres, sous un ciel bleu pâle.
 - [Les Ombres longues](https://www.arthurmellin.fr/photo-N0068.html): Une rangée de bornes coiffées de neige projette de longues ombres sur un champ blanc sous un ciel bleu.
 - [L’Anneau de glace](https://www.arthurmellin.fr/photo-N0160.html): Un bassin gelé au contour vert pâle dans la neige, sous un ciel gris.
 - [Entrelacs](https://www.arthurmellin.fr/photo-N0035.html): Un enchevêtrement de branches givrées dorées devant un pré enneigé et des clôtures.
@@ -288,6 +290,8 @@ Sizes: up to about 45 × 30 cm depending on the crop; black, white or light wood
 - [The Blue Swan](https://www.arthurmellin.fr/en/photo-N0408.html): A swan silhouetted on a blue lake with silver reflections.
 - [Sea through the Pines](https://www.arthurmellin.fr/en/photo-N0411.html): A bright sea seen between dark pine branches, black and white.
 - [Birds on the Battlements](https://www.arthurmellin.fr/en/photo-N0412.html): The corner of a crenellated wall with perched birds under a veiled sky, black and white.
+- [Sea of Haze](https://www.arthurmellin.fr/en/photo-N0513.html): Mountain ridges rising out of golden haze under a wide clear sky.
+- [White Summits](https://www.arthurmellin.fr/en/photo-N0516.html): Snow-covered peaks behind a band of dark rocks under a pale blue sky.
 - [Long Shadows](https://www.arthurmellin.fr/en/photo-N0068.html): A row of snow-capped stumps casts long shadows across a white field under a blue sky.
 - [Ring of Ice](https://www.arthurmellin.fr/en/photo-N0160.html): A frozen basin with a pale green rim in the snow under a grey sky.
 - [Tracery](https://www.arthurmellin.fr/en/photo-N0035.html): A tangle of golden frosted branches in front of a snowy field and fences.
