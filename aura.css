@@ -1,0 +1,29 @@
+/* Aura : brume, lumière et révélations. Ambiance « aube », choisie par Arthur le 2026-12-27 */
+@view-transition{navigation:auto}
+html{--or:#d8bd87;--fond:#0a0b0f}
+body:not(.p-visite){background:radial-gradient(120% 60% at 50% 0,#1a1c26 0,var(--fond) 60%) fixed,var(--fond)}
+h1,h2{letter-spacing:.015em;text-wrap:balance}
+.hero:not(.compact){overflow:hidden}
+.hero picture img{animation:souffle 26s ease-in-out infinite alternate;transform-origin:60% 55%}
+@keyframes souffle{to{transform:scale(1.12) translate3d(-1.5%,-1%,0)}}
+.hero:after{background:radial-gradient(90% 70% at 50% 40%,transparent 45%,#05060bb8),linear-gradient(transparent 40%,var(--fond))!important}
+.hero h1{font-weight:400;text-shadow:0 4px 40px #000c}
+.brume{position:absolute;inset:0;z-index:1;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen}
+.rv{opacity:0;transform:translateY(34px);filter:blur(8px);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s}.rv.vu{opacity:1;transform:none;filter:none}
+.grid a .ph,.places a picture{box-shadow:0 26px 50px -28px #000;transition:box-shadow .6s}
+.grid a:hover .ph,.places a:hover picture{box-shadow:0 0 0 1px var(--or),0 0 50px -8px var(--or)}
+.cta,.dock .cta,a.quote{box-shadow:0 0 34px -10px var(--or)}
+.dock.aura{display:flex;position:fixed;inset:auto 0 18px;margin:0 auto;width:max-content;max-width:94vw;z-index:8;gap:14px;align-items:center;white-space:nowrap;background:#0b0c11e6;border:1px solid #ffffff2a;border-radius:99px;padding:8px 8px 8px 22px;backdrop-filter:blur(14px);font-size:14px;transform:translateY(160%);visibility:hidden;transition:transform .6s,visibility .6s}
+.dock.aura.vu{transform:none;visibility:visible}.dock.aura.cache{display:none}
+.dock.aura .cta{margin:0;border-radius:99px;padding:11px 22px;background:var(--or);color:#111;text-decoration:none;width:auto}
+@media(max-width:600px){.dock.aura{padding-left:8px}.dock.aura span{display:none}}
+
+/* galerie */
+.p-visite .mur{background:radial-gradient(60% 45% at 50% 46%,#fff3d61f,transparent 70%),linear-gradient(#0b0d16d9,#2a2c3a8c 45%,#0b0d16e6),url(/visite/mur.jpg) center/100% 100%}
+.p-visite .fin{background:radial-gradient(circle at 50% 45%,#f3dfb4 0,#6d6556 30%,#0d0e15 75%);color:#f6ecd6;text-shadow:0 0 30px #000}
+.p-visite .sol{opacity:.5}.p-visite #s{background:radial-gradient(ellipse at 50% 48%,#8d8577 0,#1a1b24 45%,#05060b 80%)}
+.p-visite .plafond{background:linear-gradient(90deg,#05060b,#14151e 32%,#f4e2bb 50%,#14151e 68%,#05060b)}.p-visite .plafond:before,.p-visite .plafond:after{display:none}
+.p-visite .o{border-color:#14110d;box-shadow:0 0 70px 6px #f1d9a455,0 24px 30px -6px #000c}
+.p-visite .halo{filter:brightness(1.25) sepia(.3)}
+.p-visite .linteau{background:linear-gradient(#05060b,#12131c);color:var(--or);text-shadow:0 0 22px var(--or)}.p-visite .pilier{background:linear-gradient(90deg,#05060b,#1b1c27,#05060b)}
+@media(prefers-reduced-motion:reduce){.hero picture img{animation:none}.rv{opacity:1;transform:none;filter:none}}
