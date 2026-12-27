@@ -51,3 +51,14 @@ body.p-accueil .hero .t{position:static;padding:24px 20px 8px}
 
 /* Ma sélection : le bouton de devis ne recouvre plus les légendes */
 #sel-actions{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* menu mobile compact : devis et langues à côté du nom, liens sur une ligne */
+@media(max-width:600px){
+header.nav{padding:10px 4vw 6px;row-gap:2px}
+header.nav nav{flex-wrap:nowrap;justify-content:space-between;gap:8px;letter-spacing:.03em}
+header.nav nav a.quote{position:absolute;top:9px;right:calc(4vw + 68px)}
+header.nav nav .langues{position:absolute;top:9px;right:4vw}
+header.nav .logo{line-height:30px}
+.pro summary{font-size:0}.pro summary::before{content:"Pros";font-size:11px}
+.intro,.photo{padding-top:104px}.pro div{top:74px}
+.p-accueil .hero{padding-top:84px}
+}
