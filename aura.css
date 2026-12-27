@@ -29,3 +29,10 @@ body:not(.p-accueil) .hero:after{background:radial-gradient(90% 70% at 50% 40%,t
 @media(prefers-reduced-motion:reduce){.hero picture img{animation:none}.rv{opacity:1;transform:none;filter:none}}
 /* accueil : la photo reste telle quelle (demande d’Arthur, 2026-12-27) */
 .p-accueil .hero>picture img{animation:none}
+/* accueil : titre plus petit, en bas, pour laisser voir le givre (2026-12-27) */
+.p-accueil .hero h1{font-size:clamp(26px,3vw,42px);line-height:1.15;max-width:22em}
+.p-accueil .hero .sub{margin-top:8px}
+.p-accueil .hero:after{background:linear-gradient(transparent 52%,#05060ba6 100%)!important}
+.p-accueil .hero h1,.p-accueil .hero .sub,.p-accueil .hero .eyebrow{text-shadow:0 1px 3px #000,0 0 18px #000d}
+.p-accueil .hero .btn{background:#05060b99}
+.p-accueil .hero picture img{object-position:50% 20%;filter:none;opacity:1}
