@@ -116,7 +116,7 @@
     ids.forEach(i => {
       const f = document.createElement("figure"), a = document.createElement("a"), img = new Image(), c = document.createElement("figcaption"), b = document.createElement("button");
       a.href = w[i].u; img.src = w[i].s; img.alt = w[i].t; c.textContent = w[i].t + " (" + i + ")";
-      b.className = "fav"; b.dataset.id = i; b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", conf.retirer + " : " + w[i].t); b.textContent = "✕";
+      b.className = "fav"; b.dataset.id = i; b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", conf.retirer + (document.body.dataset.lang === "en" ? ": " : " : ") + w[i].t); b.textContent = "✕";
       a.append(img, c); f.append(a, b); grille.append(f);
     });
     $("#sel-vide").hidden = ids.length > 0; $("#sel-actions").hidden = !ids.length;
