@@ -14,7 +14,7 @@ function brume(hote,force){
     if(!calme)requestAnimationFrame(peindre)})();
 }
 const hero=document.querySelector('.hero');
-if(hero)brume(hero,.11);
+if(hero&&!document.body.classList.contains('p-accueil'))brume(hero,.11);
 if(visite){const v=document.getElementById('v');if(v)brume(v,.09);return}
 
 const cibles=document.querySelectorAll('main section:not(.hero) h2, main section .lead, .grid>a, .places>a');
