@@ -15,7 +15,7 @@ function brume(hote,force){
 }
 const hero=document.querySelector('.hero');
 if(hero&&!document.body.classList.contains('p-accueil'))brume(hero,.11);
-if(visite){const v=document.getElementById('v');if(v)brume(v,.09);return}
+if(visite)return;
 
 const cibles=document.querySelectorAll('main section:not(.hero) h2, main section .lead, .grid>a, .places>a');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});

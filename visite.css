@@ -10,15 +10,15 @@ body.p-visite{margin:0;overflow:hidden;background:#000}body.p-visite .nav,body.p
 .sol,.plafond{width:702px;height:402px;margin:-201px 0 0 -351px}
 .sol{background:url(/visite/sol.jpg) center/100% 100%;opacity:.87}
 .plafond{background:linear-gradient(90deg,#4a4640,#d9d4ca 30%,#e8e3d9 50%,#d9d4ca 70%,#4a4640)}.plafond:before,.plafond:after{content:"";position:absolute;top:0;bottom:0;width:6px;left:27%;background:#161514}.plafond:after{left:73%}
-.o{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);border:7px solid #0b0b0b;background:#f5f2ea;padding:13px;cursor:pointer;box-shadow:0 22px 26px -6px #0009,0 6px 10px #0006}
-.o img{width:100%;height:100%;object-fit:cover;display:block}
+.o{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);border:solid;border-width:calc(7px*var(--k,1));border-color:#2b251e #16130f #0c0a08 #1d1914;background:#f6f3ec;padding:calc(13px*var(--k,1));cursor:pointer;box-shadow:inset 0 0 0 calc(1px*var(--k,1)) #0003,inset 0 calc(3px*var(--k,1)) calc(6px*var(--k,1)) #0002,0 calc(22px*var(--k,1)) calc(26px*var(--k,1)) calc(-6px*var(--k,1)) #0009}
+.o img{width:100%;height:100%;object-fit:cover;display:block;box-shadow:0 0 0 calc(1px*var(--k,1)) #fff,0 0 0 calc(2px*var(--k,1)) #0002}
 .fin{width:702px;height:520px;margin:-260px 0 0 -351px;background:url(/visite/mur.jpg) center/402px 100%;color:#2a2622;display:flex;align-items:center;justify-content:center;font:600 38px Georgia,serif;letter-spacing:.12em}
-#v{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,#0007 100%),linear-gradient(transparent 70%,#000a)}
+#v{position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 82%,#000a)}
 #h{position:fixed;left:0;right:0;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 12px}
 #t{font:600 22px Georgia,serif;min-height:30px;text-shadow:0 2px 12px #000}
 #h>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .p-visite #h button{background:#000a;border:1px solid #fff3;color:inherit;padding:10px 18px;border-radius:99px;font:inherit;cursor:pointer}.p-visite #h button.or{background:#c9ad7f;border-color:#c9ad7f;color:#111}.p-visite #h button[hidden]{display:none}
-#a{position:fixed;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#000a;padding:5px 14px;border-radius:99px;z-index:2;font-size:12px;pointer-events:none}
+#a{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;background:#000a;padding:5px 14px;border-radius:99px;z-index:2;font-size:12px;pointer-events:none}
 .p-visite #h{z-index:3}.p-visite #quitter{position:fixed;top:52px;left:12px;z-index:3;background:#000a;color:#ece6da;padding:8px 14px;border-radius:99px;text-decoration:none}
 .linteau{width:702px;height:92px;margin:-46px 0 0 -351px;background:#1a1917;display:flex;align-items:center;justify-content:center;font:600 30px Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#e9d9b8;box-shadow:0 14px 24px #0006}
 .pilier{width:66px;height:520px;margin:-260px 0 0 -33px;background:#1a1917}
