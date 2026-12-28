@@ -41,9 +41,10 @@
       const t = norm(q.value.trim());
       let n = 0;
       cartes.forEach(c => {
-        const ok = (k === "all" || c.dataset.serie === k || c.dataset.f === k) && (!t || norm(c.dataset.q + " " + $(".fav", c).dataset.id).includes(t));
+        const ok = (k === "all" || c.closest("[data-ton]").dataset.ton === k || c.dataset.serie === k || c.dataset.f === k) && (!t || norm(c.dataset.q + " " + $(".fav", c).dataset.id).includes(t));
         c.hidden = !ok; if (ok) n++;
       });
+      $$("[data-ton]").forEach(g => { g.hidden = !$("figure:not([hidden])", g); });
       $("[data-vide]").hidden = n > 0;
     };
     barre.addEventListener("click", ev => {
