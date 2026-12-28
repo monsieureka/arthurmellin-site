@@ -8,6 +8,7 @@ from xml.sax.saxutils import escape
 
 PAR_JOUR, GARDEES = 2, 6
 BASE = "https://www.arthurmellin.fr"
+SUIVI_FR = datetime.date(2026, 12, 29)
 
 
 def flux(file, maintenant=None):
@@ -20,7 +21,11 @@ def flux(file, maintenant=None):
         d = datetime.date.fromisoformat(depart) + datetime.timedelta(days=n // PAR_JOUR)
         return datetime.datetime.combine(d, datetime.time(heure + 10 * (n % PAR_JOUR)), datetime.timezone.utc)
 
-    fr = [(jour(file["debut"], n, 7), f"{BASE}/photo-{e['id']}.html", f"{BASE}/photo-{e['id']}.html", f"{BASE}/pin/{e['id']}.jpg", e)
+    # lien suivi pour les épingles françaises à partir du 29/12/2026 ; les précédentes gardent leur lien, sinon Pinterest pourrait les republier
+    def lien(n, i):
+        return f"{BASE}/photo-{i}.html" + ("?utm_source=pinterest&utm_campaign=fr" if jour(file["debut"], n, 7).date() >= SUIVI_FR else "")
+
+    fr = [(jour(file["debut"], n, 7), lien(n, e["id"]), f"{BASE}/photo-{e['id']}.html", f"{BASE}/pin/{e['id']}.jpg", e)
           for n, e in list(enumerate(file["photos"][:sorties]))[-GARDEES:]]
     # épingles anglaises : image au titre anglais, lien suivi dans GoatCounter
     en = [(jour(file["debut_en"], n, 5), e["url"] + "?utm_source=pinterest&utm_campaign=en", e["guid"], f"{BASE}/pin-en/{e['id']}.jpg", e)
