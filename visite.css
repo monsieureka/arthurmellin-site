@@ -25,3 +25,4 @@ body.p-visite{margin:0;overflow:hidden;background:#000}body.p-visite .nav,body.p
 .fin{flex-direction:column;gap:26px}.fin a{font:600 18px system-ui;letter-spacing:0;background:#c9ad7f;color:#111;padding:12px 26px;border-radius:99px;text-decoration:none}
 .p-visite h1{position:fixed;top:56px;right:14px;z-index:2;margin:0;font:600 13px Georgia,serif;letter-spacing:.08em;background:#000a;padding:7px 14px;border-radius:99px;pointer-events:none}
 .mur,.fin{background-color:#b9b4aa}.sol{background-color:#3b2b1f}.o{background-color:#f5f2ea}
+@media(max-width:700px){.p-visite .linteau{font-size:18px;letter-spacing:.12em}}
