@@ -26,3 +26,13 @@ jobs:
           print("adresses absentes :", absentes[:20])
           sys.exit(1 if casses or absentes or len(urls) < 200 else 0)
           PY
+  design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Design de toutes les pages à 390, 768 et 1440 px
+        run: node .github/verifier-design.mjs .
