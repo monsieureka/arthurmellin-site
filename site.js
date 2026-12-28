@@ -30,28 +30,25 @@
     if (d) { d.open = false; $("summary", d).focus(); }
   });
 
-  // Filtres de l'accueil
+  // Filtres : couleur, série, format et recherche, combinés
   const barre = $("[data-filters]");
   if (barre) {
-    let k = "all";
-    const q = $("#q", barre), cartes = $$("#oeuvres figure");
+    const q = $("#q", barre), cartes = $$("#oeuvres figure"), menus = $$("[data-filtre]", barre);
     const norm = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").replace(/-/g, " ").toLowerCase();
-    $$("button", barre).forEach(x => x.setAttribute("aria-pressed", x.classList.contains("on")));
     const filtrer = () => {
       const t = norm(q.value.trim());
       let n = 0;
       cartes.forEach(c => {
-        const ok = (k === "all" || c.closest("[data-ton]").dataset.ton === k || c.dataset.serie === k || c.dataset.f === k) && (!t || norm(c.dataset.q + " " + $(".fav", c).dataset.id).includes(t));
+        const de = { ton: c.closest("[data-ton]").dataset.ton, serie: c.dataset.serie, f: c.dataset.f };
+        const ok = menus.every(m => !m.value || de[m.dataset.filtre] === m.value) && (!t || norm(c.dataset.q + " " + $(".fav", c).dataset.id).includes(t));
         c.hidden = !ok; if (ok) n++;
       });
       $$("[data-ton]").forEach(g => { g.hidden = !$("figure:not([hidden])", g); });
-      $("[data-vide]").hidden = n > 0;
+      $("[data-vide]").hidden = n > 0; $("[data-compte]").textContent = n;
     };
-    barre.addEventListener("click", ev => {
-      const b = ev.target.closest("button"); if (!b) return;
-      k = b.dataset.k; $$("button", barre).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); filtrer();
-    });
+    barre.addEventListener("change", filtrer);
     q.addEventListener("input", filtrer);
+    filtrer();
   }
 
   // Finition : aperçu du cadre et e-mail pré-rempli
@@ -98,7 +95,7 @@
     const img = $("#art img");
     const ouvrir = () => {
       const d = document.createElement("div"); d.id = "lb"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", img.alt);
-      d.innerHTML = '<img alt=""><button class="btn" type="button">✕</button>';
+      d.innerHTML = '<img alt=""><button class="btn" type="button">✕</button>'; d.style.setProperty("--r", img.naturalWidth / img.naturalHeight);
       const grand = d.firstChild; grand.alt = img.alt; grand.src = (img.currentSrc || img.src).replace("-1000.", ".");
       $("button", d).setAttribute("aria-label", document.body.dataset.lang === "en" ? "Close" : "Fermer");
       const fermer = () => { d.remove(); document.documentElement.style.overflow = ""; removeEventListener("keydown", touche); zoom.focus(); };
@@ -118,7 +115,7 @@
       const f = document.createElement("figure"), a = document.createElement("a"), img = new Image(), c = document.createElement("figcaption"), b = document.createElement("button");
       a.href = w[i].u; img.src = w[i].s; img.alt = w[i].t; c.textContent = w[i].t + " (" + i + ")";
       b.className = "fav"; b.dataset.id = i; b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", conf.retirer + (document.body.dataset.lang === "en" ? ": " : " : ") + w[i].t); b.textContent = "✕";
-      a.append(img, c); f.append(a, b); grille.append(f);
+      f.style.setProperty("--r", w[i].r); a.append(img, c); f.append(a, b); grille.append(f);
     });
     $("#sel-vide").hidden = ids.length > 0; $("#sel-actions").hidden = !ids.length;
     const liste = ids.map(i => "- " + w[i].t + " (" + i + ")");
@@ -137,67 +134,18 @@
     }, { passive: true });
   }
 
-  // Visite en plein écran
-  const visite = $("#visite");
-  if (visite) visite.onclick = () => {
-    const images = JSON.parse(visite.dataset.images), en = document.body.dataset.lang === "en";
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const d = document.createElement("div"); d.id = "tour"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", visite.textContent);
-    d.innerHTML = '<img alt=""><p><a></a></p><div><button type="button" data-d="-1">←</button><button type="button" data-p></button><button type="button" data-d="1">→</button><button type="button" data-x>✕</button></div>';
-    const img = $("img", d), lien = $("a", d), pause = $("[data-p]", d);
-    let n = 0, minuterie = null;
-    const montrer = () => {
-      const x = images[n];
-      img.classList.remove("vu"); void img.offsetWidth; img.src = x.s; img.alt = x.t; img.classList.add("vu"); lien.href = x.u; lien.textContent = x.t;
-      new Image().src = images[(n + 1) % images.length].s;
-    };
-    const aller = k => { n = (n + k + images.length) % images.length; montrer(); };
-    const jouer = oui => {
-      clearInterval(minuterie); minuterie = oui ? setInterval(() => aller(1), 6000) : null;
-      pause.textContent = oui ? "❚❚" : "▶"; pause.setAttribute("aria-label", oui ? "Pause" : (en ? "Play" : "Lecture"));
-    };
-    const fermer = () => { jouer(false); d.remove(); document.documentElement.style.overflow = ""; removeEventListener("keydown", touche); visite.focus(); };
-    const touche = e => {
-      if (e.key === "Escape") fermer();
-      else if (e.key === "ArrowRight") { jouer(false); aller(1); }
-      else if (e.key === "ArrowLeft") { jouer(false); aller(-1); }
-      else if (e.key === "Tab") {
-        const f = $$("a,button", d), k = f.indexOf(document.activeElement);
-        e.preventDefault(); f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-      }
-    };
-    $$("[data-d]", d).forEach(b => { b.setAttribute("aria-label", b.dataset.d === "1" ? (en ? "Next" : "Suivante") : (en ? "Previous" : "Précédente")); b.onclick = () => { jouer(false); aller(+b.dataset.d); }; });
-    $("[data-x]", d).setAttribute("aria-label", en ? "Close" : "Fermer"); $("[data-x]", d).onclick = fermer;
-    pause.onclick = () => jouer(!minuterie);
-    let x0 = null;
-    d.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
-    d.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) { jouer(false); aller(dx < 0 ? 1 : -1); } });
-    addEventListener("keydown", touche); document.documentElement.style.overflow = "hidden"; document.body.append(d);
-    montrer(); jouer(!calme); pause.focus();
-  };
-
-  // La barre « devis » s'efface quand un autre bouton « devis » est déjà à l'écran
+  // Petit écran : la barre « devis » prend le relais quand l'en-tête est rangé et qu'aucun autre bouton « devis » n'est visible
   const dock = $(".dock");
-  if (dock && "IntersectionObserver" in window) {
-    const vus = new Set();
-    const veille = new IntersectionObserver(es => {
-      es.forEach(x => x.isIntersecting ? vus.add(x.target) : vus.delete(x.target));
-      dock.classList.toggle("cache", vus.size > 0);
-    });
-    $$("main .cta").forEach(x => veille.observe(x));
+  if (dock && nav && "IntersectionObserver" in window) {
+    const vus = new Set(), voir = () => dock.classList.toggle("cache", vus.size > 0 || !nav.classList.contains("off"));
+    const veille = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? vus.add(x.target) : vus.delete(x.target)); voir(); });
+    $$("main .cta, footer .cta").forEach(x => veille.observe(x));
+    addEventListener("scroll", voir, { passive: true });
   }
 
-  // Salle simulée : la pièce suit la souris, les boutons changent le format et le cadre
+  // Salle simulée : les boutons changent le format et le cadre
   $$(".echelle").forEach(sec => {
     const salle = sec.querySelector(".salle");
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const tourne = (x, y) => { salle.style.setProperty("--ry", x); salle.style.setProperty("--rx", y); };
-      salle.addEventListener("pointermove", ev => {
-        const r = salle.getBoundingClientRect();
-        tourne(((ev.clientX - r.left) / r.width - .5) * 9, -((ev.clientY - r.top) / r.height - .5) * 4);
-      });
-      salle.addEventListener("pointerleave", () => tourne(0, 0));
-    }
     sec.querySelector(".reglages").addEventListener("click", ev => {
       const b = ev.target.closest("button");
       if (!b) return;
@@ -210,4 +158,10 @@
   const partage = new URLSearchParams(location.search).get("s");
   if (partage) { sel = [...new Set([...sel, ...partage.split(",").filter(x => /^[A-Z]\d{4}$/.test(x))])]; ecrire(sel); history.replaceState(null, "", location.pathname); }
   maj();
+
+  // Pages préparées au survol
+  if (HTMLScriptElement.supports?.("speculationrules")) {
+    const r = document.createElement("script"); r.type = "speculationrules";
+    r.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] }); document.head.append(r);
+  }
 })();

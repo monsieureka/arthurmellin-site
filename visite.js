@@ -18,7 +18,7 @@ const oeuvres=OEUVRES.map(([src,lien,titre,r],i)=>{
   const e=el('o',`translate3d(${cote*346}px,-12px,${z}px) rotateY(${-cote*90}deg)`);
   const pose3d=e.style.transform;e.style.setProperty('--w',w+40+'px');e.style.setProperty('--h',h+40+'px');
   const pose=(c,x,y,dz=0)=>{const n=el(c,`translate3d(${cote*x}px,${y}px,${z+dz}px) rotateY(${-cote*90}deg)`);return n};
-  const halo=pose('halo',348,0);const cartel=pose('cartel',346,34,-cote*((w+40)/2+52));cartel.append(Object.assign(document.createElement('b'),{textContent:titre}),document.createElement('br'),'Arthur Mellin');
+  const halo=pose('halo',348,0);const cartel=pose('cartel',346,34,-cote*((w+40)/2+58));cartel.append(Object.assign(document.createElement('b'),{textContent:titre}),document.createElement('br'),'Arthur Mellin');
   const reflet=pose('reflet',346,528);reflet.style.setProperty('--w',w+40+'px');reflet.style.setProperty('--h',h+40+'px');const image=(d,alt)=>{const n=new Image();n.alt=alt;n.dataset.src=src;d.append(n);return n};const im2=image(reflet,'');
   const im1=image(e,titre);e.dataset.i=i;return{lien,titre,src,pose3d,net:0,im1,images:[im1,im2],cote,z,w:w+40,h:h+40,e,tout:[e,halo,cartel,reflet]}});
 let P=1,but={x:0,z:0,yaw:0},cam={x:0,z:0,yaw:0},choisi=null,marche=0,regard=0;
