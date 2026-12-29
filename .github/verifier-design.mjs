@@ -177,7 +177,7 @@ await Promise.all([...Array(+(opt.onglets || 3))].map(async () => {
   for (const d of ["Page", "Runtime", "Log"]) await cdp(d + ".enable", {}, sessionId);
   await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }, sessionId);
   await cdp("Emulation.setFocusEmulationEnabled", { enabled: true }, sessionId);
-  await cdp("Fetch.enable", { patterns: ["*goatcounter*", "*zgo.at*", "*formsubmit*"].map(urlPattern => ({ urlPattern })) }, sessionId);
+  await cdp("Fetch.enable", { patterns: ["*goatcounter*", "*zgo.at*", "*formspree*"].map(urlPattern => ({ urlPattern })) }, sessionId);
   for (let u; u = file.shift();) {
     try { await controler(sessionId, u); } catch (e) { echecs.push([u, 0, "contrôle impossible", "page", e.message.slice(0, 300)]); }
     faites++;

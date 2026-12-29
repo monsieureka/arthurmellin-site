@@ -71,7 +71,7 @@
     form.addEventListener("submit", ev => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(form)), bouton = $("button[type=submit]", form), texte = bouton.textContent;
-      if (d._honey) return;
+      if (d._gotcha) return;
       const sujet = (/^test\b/i.test(d.nom) ? "[TEST] " : "") + form.dataset.sujet + " : " + d.nom;
       bouton.disabled = true; bouton.textContent = form.dataset.envoi; $("#devis-ko").hidden = true;
       const echec = () => {
@@ -79,12 +79,12 @@
         $("#devis-mail").href = "mailto:" + form.dataset.mail + "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corps);
         $("#devis-ko").hidden = false; bouton.disabled = false; bouton.textContent = texte;
       };
-      fetch("https://formsubmit.co/ajax/" + form.dataset.cible, {
+      fetch(form.action, {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined, // sans réponse : lien e-mail de secours
-        body: JSON.stringify({ ...d, _subject: sujet, _template: "table", _captcha: "false" })
-      }).then(r => r.json()).then(r => {
-        if (String(r.success) !== "true") throw new Error();
+        body: JSON.stringify({ ...d, subject: sujet })
+      }).then(r => r.json().then(j => r.ok && j.ok)).then(recu => {
+        if (!recu) throw new Error();
         form.hidden = true; $("#devis-ok").hidden = false;
       }).catch(echec);
     });
