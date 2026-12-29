@@ -81,7 +81,7 @@
       };
       fetch("https://formsubmit.co/ajax/" + form.dataset.cible, {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-        signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined, // sans réponse : lien e-mail de secours
+        signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined, // sans réponse : lien e-mail de secours
         body: JSON.stringify({ ...d, _subject: sujet, _template: "table", _captcha: "false" })
       }).then(r => r.json()).then(r => {
         if (String(r.success) !== "true") throw new Error();
