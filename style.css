@@ -342,3 +342,7 @@ footer{padding:var(--section) max(var(--marge),calc((100% - var(--large))/2)) va
   html,body{background:#fff;color:#000}
   .lead,figcaption,.txt :is(p,li,dd),dt{color:#000}
 }
+
+.situation figure{max-width:820px;margin:0 auto}
+.situation img{display:block;width:100%;height:auto}
+.situation figcaption{padding-top:var(--e2);text-align:center}
