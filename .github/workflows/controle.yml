@@ -18,7 +18,7 @@ jobs:
             echo "$p"; curl -fsS --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null "$B$p"
           done
           curl -fsS "$B/devis.html" | grep -q 'id="devis"'
-          curl -fsS "$B/site.js" | grep -q 'formsubmit.co/ajax/'
+          curl -fsS "$B/devis.html" | grep -q 'action="https://formspree.io/f/'
           # échoue 14 jours avant l'expiration du certificat
           echo | openssl s_client -servername www.arthurmellin.fr -connect www.arthurmellin.fr:443 2>/dev/null | openssl x509 -noout -checkend 1209600
       - name: Signaler l'échec
