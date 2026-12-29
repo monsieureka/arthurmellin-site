@@ -30,8 +30,11 @@ def flux(file, maintenant=None):
     # épingles anglaises : image au titre anglais, lien suivi dans GoatCounter
     en = [(jour(file["debut_en"], n, 5), e["url"] + "?utm_source=pinterest&utm_campaign=en", e["guid"], f"{BASE}/pin-en/{e['id']}.jpg", e)
           for n, e in list(enumerate(file.get("en", [])[:sorties_en]))[-GARDEES:]]
+    # épingles ajoutées à la main (images en situation), à partir de leur date
+    ponctuelles = [(datetime.datetime.fromisoformat(e["date"]), e["url"], e["guid"], f"{BASE}/pin/{e['id']}.jpg", e)
+                   for e in file.get("ponctuelles", []) if datetime.datetime.fromisoformat(e["date"]) <= maintenant][-GARDEES:]
     lignes = []
-    for quand, url, guid, image, e in sorted(fr + en, key=lambda x: x[0], reverse=True):
+    for quand, url, guid, image, e in sorted(fr + en + ponctuelles, key=lambda x: x[0], reverse=True):
         lignes.append(
             f"<item><title>{escape(e['titre'])}</title><link>{escape(url)}</link><guid>{escape(guid)}</guid>"
             f"<pubDate>{format_datetime(quand)}</pubDate><description>{escape(e['texte'])}</description>"
