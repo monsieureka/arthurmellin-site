@@ -25,7 +25,12 @@ jobs:
           else:
               fs=[p.as_posix() for p in pathlib.Path(".").rglob("*.html")]
           def url(f): return B+"/"+(f[:-10] if f.endswith("index.html") else f)
-          ok=[f for f in fs if f!="404.html" and os.path.exists(f) and not re.search(r'name="robots" content="[^"]*noindex',open(f).read())]
+          def net(t): return re.sub(r"\?v=\w+","",t)
+          def change(f):
+              if not a.strip("0"): return True
+              r=subprocess.run(["git","show",a+":"+f],capture_output=True,text=True)
+              return r.returncode!=0 or net(r.stdout)!=net(open(f,encoding="utf-8").read())
+          ok=[f for f in fs if f!="404.html" and os.path.exists(f) and not re.search(r'name="robots" content="[^"]*noindex',open(f).read()) and change(f)]
           if not ok: raise SystemExit(0)
           for i in range(30):
               try:
