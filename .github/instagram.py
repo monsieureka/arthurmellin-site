@@ -10,10 +10,13 @@ BASE = "https://www.arthurmellin.fr"
 
 
 def flux(file, maintenant=None):
-    jour = (maintenant or datetime.datetime.now(datetime.timezone.utc)).date().isoformat()
+    maintenant = maintenant or datetime.datetime.now(datetime.timezone.utc)
     lignes = []
-    for e in reversed([e for e in file if e["date"] <= jour]):
+    for e in reversed(file):
         quand = datetime.datetime.combine(datetime.date.fromisoformat(e["date"]), datetime.time(5), datetime.timezone.utc)
+        # pas avant l'heure : Zapier refuse une photo en avance et ne la relit jamais (perte du 30/12/2026)
+        if quand > maintenant:
+            continue
         lignes.append(f"<item><title>{escape(e['titre'])}</title><link>{escape(e['image'])}</link>"
                       f'<guid isPermaLink="false">instagram-{e["id"]}</guid><pubDate>{format_datetime(quand)}</pubDate>'
                       f"<description>{escape(e['legende'])}</description></item>")
