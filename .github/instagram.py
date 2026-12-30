@@ -1,4 +1,4 @@
-"""Écrit instagram.xml : les photos d'Instagram dont la date est arrivée. Make lit ce flux et publie. Tourne sur GitHub, sans Mac.
+"""Écrit instagram.xml : les photos d'Instagram dont la date est arrivée. Zapier lit ce flux et publie. Tourne sur GitHub, sans Mac.
 
 usage : python3 instagram.py instagram-file.json instagram.xml
 """
@@ -17,7 +17,9 @@ def flux(file, maintenant=None):
         # pas avant l'heure : Zapier refuse une photo en avance et ne la relit jamais (perte du 30/12/2026)
         if quand > maintenant:
             continue
-        lignes.append(f"<item><title>{escape(e['titre'])}</title><link>{escape(e['image'])}</link>"
+        # carrousel : les vues suivantes voyagent dans le lien, le publieur les relit (même dossier img/)
+        lien = e["image"] + ("?suite=" + ",".join(u.rsplit("/", 1)[1] for u in e["suite"]) if e.get("suite") else "")
+        lignes.append(f"<item><title>{escape(e['titre'])}</title><link>{escape(lien)}</link>"
                       f'<guid isPermaLink="false">instagram-{e["id"]}</guid><pubDate>{format_datetime(quand)}</pubDate>'
                       f"<description>{escape(e['legende'])}</description></item>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Arthur Mellin, Instagram</title>'
