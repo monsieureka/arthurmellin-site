@@ -1,5 +1,5 @@
 name: Contrôle Instagram photo
-# Alerte Instagram et Pinterest. Passages nombreux : les tâches planifiées de GitHub partent avec plusieurs heures de retard.
+# Alerte Instagram et Pinterest, et secours : Make publie si Zapier ne l'a pas fait 6 h après l'heure. Passages nombreux : les tâches planifiées de GitHub partent avec plusieurs heures de retard.
 on:
   schedule:
     - cron: "40 */2 * * *"
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   controle:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}

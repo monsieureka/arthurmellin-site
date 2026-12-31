@@ -8,13 +8,23 @@ concurrency:
   group: flux-pinterest-instagram
 permissions:
   contents: write
+  issues: read
 jobs:
   flux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/pinterest.py .github/pinterest-file.json pinterest.xml
-      - run: python3 .github/instagram.py .github/instagram-file.json instagram.xml
+      - name: Flux Instagram (sans les entrées reprises par Make si le ticket « Bascule » existe)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh issue list --state all --limit 500 --json title,body > "$RUNNER_TEMP/tickets.json"; then
+            python3 .github/instagram.py .github/instagram-file.json instagram.xml "$RUNNER_TEMP/tickets.json"
+          else
+            echo "tickets illisibles : flux Instagram laissé tel quel à ce passage"
+          fi
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

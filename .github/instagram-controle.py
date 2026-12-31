@@ -6,16 +6,26 @@ Instagram : lit la file (.github/instagram-file.json) et les dernières publicat
 Pinterest : lit la file (.github/pinterest-file.json) et le flux public du compte.
 Note chaque résultat dans le ticket journal ; une publication absente ouvre un ticket « Panne »
 qui nomme la date, le réseau et la cause probable, et prévient le propriétaire du dépôt.
-Si l'entrée du jour manque dans le flux du site, relance la tâche qui l'écrit. Ne publie rien.
+Si l'entrée du jour manque dans le flux du site, relance la tâche qui l'écrit.
+Secours (clic d'Arthur du 31/12/2026) : si une publication Instagram manque encore 6 h après son heure alors que le
+flux du site la porte depuis 90 min, le contrôle ouvre le ticket « Bascule », retire du flux lu par Zapier cette entrée
+et les suivantes, attend que ce soit en ligne, relit le compte, puis la fait publier par Make. Tant que ce ticket existe
+(ouvert ou fermé), Make est le seul publieur. Aucun envoi si le compte porte ce jour-là une publication non reconnue.
 Usage : instagram-controle.py file.json [--a-blanc lignes_instagram [flux_pinterest.rss]]
 """
 import html, json, os, re, subprocess, sys, urllib.request
+import time as horloge
 from datetime import date, datetime, time, timedelta, timezone
 
 DEBUT = "2026-12-31"           # premier jour contrôlé sur Instagram
 DEBUT_PIN = "2026-12-29"       # premier jour contrôlé sur Pinterest
 DELAI_OK = timedelta(hours=3)  # après 5 h UTC, temps laissé au publieur
 DELAI_MANQUE = timedelta(hours=11)
+DELAI_SECOURS = timedelta(hours=6)    # sans publication après ce délai, Make prend le relais de Zapier
+DELAI_SANS_FLUX = timedelta(hours=10)  # même si le flux du site ne porte pas l'entrée
+RECUL_FLUX = timedelta(minutes=90)    # temps laissé à Zapier après l'arrivée de l'entrée dans le flux
+RETARD_MAX = timedelta(hours=36)      # le secours ne publie jamais une entrée plus ancienne
+BASCULE = "Bascule : Instagram photo publié par Make (secours)"
 DELAI_PIN = timedelta(hours=40)  # depuis 0 h UTC du jour : Pinterest relève le flux une fois par jour
 SUIVI = timedelta(days=2)      # durée pendant laquelle une entrée sans OK est relue
 JOURNAL = "Contrôle Instagram photo : journal"
@@ -61,18 +71,18 @@ def lire_compte(source=None):
     return posts
 
 
-def a_suivre(file, maintenant):
-    """Entrées Instagram dont l'heure est passée depuis plus de DELAI_OK et moins de SUIVI."""
+def a_suivre(file, maintenant, delai=DELAI_OK):
+    """Entrées Instagram dont l'heure est passée depuis plus de `delai` et moins de SUIVI."""
     for e in file:
         heure = datetime.fromisoformat(e["date"] + "T05:00:00+00:00")
-        if e["date"] >= DEBUT and heure + DELAI_OK <= maintenant <= heure + SUIVI:
+        if e["date"] >= DEBUT and heure + delai <= maintenant <= heure + SUIVI:
             yield e, heure
 
 
-def controler(file, posts, maintenant):
+def controler(file, posts, maintenant, delai=DELAI_OK):
     """Renvoie [(entrée, état, détail)] ; état = OK, MANQUE ou ATTENTE."""
     sorties = []
-    for e, heure in a_suivre(file, maintenant):
+    for e, heure in a_suivre(file, maintenant, delai):
         jour = heure.replace(hour=0)
         trouve = [p for p in posts if p["quand"] >= jour and p["titre"] == titre(e["legende"])]
         if trouve:
@@ -115,7 +125,10 @@ def controler_pinterest(file, flux, maintenant):
     return sorties
 
 
-def cause_instagram(e):
+def cause_instagram(e, make=False):
+    if make:
+        return ("Make est le publieur depuis la bascule et n'a pas publié cette entrée : connexion Facebook de Make expirée, "
+                "quota Make du mois atteint, ou média refusé par Instagram (voir la réponse de Make dans le journal)")
     try:
         present = f"instagram-{e['id']}<" in lire(f"{SITE}/instagram.xml")
     except Exception as x:
@@ -148,6 +161,123 @@ def ouverts(titre_exact):
     return [str(i["number"]) for i in liste if i["title"] == titre_exact]
 
 
+def bascule():
+    """Numéros des tickets « Bascule », ouverts ou fermés : tant qu'il en existe un, Make est le seul publieur."""
+    liste = json.loads(gh("issue", "list", "--state", "all", "--limit", "200", "--json", "number,title"))
+    return [str(i["number"]) for i in liste if i["title"] == BASCULE]
+
+
+def flux_pret(e, maintenant):
+    """Vrai si le flux du site porte l'entrée depuis au moins RECUL_FLUX (Zapier a eu le temps de la lire)."""
+    try:
+        if f"instagram-{e['id']}<" not in open("instagram.xml", encoding="utf-8").read():
+            return False
+        quand = gh("api", f"repos/{os.environ['GH_REPO']}/commits?path=instagram.xml&per_page=1", "-q", ".[0].commit.committer.date").strip()
+        return datetime.fromisoformat(quand.replace("Z", "+00:00")) + RECUL_FLUX <= maintenant
+    except Exception as x:
+        print(f"âge du flux du site non établi : {x}")
+        return False
+
+
+def demande_secours(e):
+    """Ce que le contrôle envoie à Make pour une entrée, ou None si un média sort du dossier img/ du site."""
+    vues = [e["image"]] + list(e.get("suite") or [])
+    if not all(v.startswith(SITE + "/img/") for v in vues):
+        return None
+    sorte = {"REELS": "video", "CAROUSEL_ALBUM": "carrousel", "IMAGE": "photo"}[genre(e)]
+    return {"action": "publier", "type": sorte, "url": ",".join(vues), "caption": e["legende"]}
+
+
+def publier_secours(e):
+    demande = demande_secours(e)
+    if not demande:
+        return "refusé : média hors du dossier img/ du site"
+    try:
+        r = urllib.request.Request(os.environ["MAKE_IG_LECTURE"], data=json.dumps(demande).encode("utf-8"),
+                                   headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(r, timeout=200) as rep:
+            return rep.read().decode("utf-8", "replace")[:120]
+    except Exception as x:
+        return f"sans réponse ({type(x).__name__})"
+
+
+def flux_gele(entrees):
+    """Vrai si le flux en ligne, celui que lit Zapier, ne porte aucune de ces entrées (avec et sans cache)."""
+    for url in (f"{SITE}/instagram.xml", f"{SITE}/instagram.xml?t={int(horloge.time())}"):
+        x = lire(url)
+        if any(f"instagram-{e['id']}<" in x for e in entrees):
+            return False
+    return True
+
+
+def geler_flux(entrees):
+    """Fait retirer du flux lu par Zapier les entrées reprises par Make et attend la mise en ligne."""
+    try:
+        if flux_gele(entrees):
+            return True
+        subprocess.run(["gh", "workflow", "run", "pinterest.yml"], check=False)
+        for _ in range(24):
+            horloge.sleep(30)
+            if flux_gele(entrees):
+                return True
+    except Exception as x:
+        print(f"flux du site illisible : {x}")
+    return False
+
+
+def a_secourir(file, resultats, posts, maintenant, make, deja, pret=flux_pret):
+    """Entrées Instagram que Make doit publier maintenant. Aucune si le compte porte une publication non reconnue."""
+    liste = []
+    for reseau, e, etat, _ in resultats:
+        if reseau != "Instagram" or etat == "OK":
+            continue
+        heure = datetime.fromisoformat(e["date"] + "T05:00:00+00:00")
+        marque = f"[{e['date']} {e['id']}] "
+        if maintenant > heure + RETARD_MAX or deja.count(marque + "SECOURS :") >= 2 or marque + "REPONSE DE MAKE : PUBLIE" in deja:
+            continue
+        if not make and (maintenant < heure + DELAI_SECOURS or not (pret(e, maintenant) or maintenant >= heure + DELAI_SANS_FLUX)):
+            continue
+        autres = {titre(x["legende"]) for x in file if x["id"] != e["id"]}
+        inconnus = [p for p in posts if p["quand"] >= heure.replace(hour=0) and p["titre"] not in autres]
+        if inconnus:
+            print(f"Instagram {e['date']} {e['id']} : pas de secours, publication non reconnue sur le compte ({inconnus[0]['lien']})")
+            continue
+        liste.append(e)
+    return sorted(liste, key=lambda e: e["date"])
+
+
+def secourir(file, resultats, maintenant, make, deja, numero):
+    """Make publie ce que Zapier n'a pas publié. La marque est écrite avant chaque envoi : deux envois au plus par entrée."""
+    publies = set()
+    if all(r[0] != "Instagram" or r[2] == "OK" for r in resultats):
+        return publies
+    liste = a_secourir(file, resultats, lire_compte(), maintenant, make, deja)
+    if not liste:
+        return publies
+    if not make:
+        e = liste[0]
+        gh("issue", "create", "--title", BASCULE, "--body",
+           f"{ALERTE} : Zapier n'a pas publié « {e['titre']} » ({e['date']}) sur Instagram, 6 h après son heure. Cause probable : {cause_instagram(e)}.\n\n"
+           f"Le secours prend le relais : Make publie désormais chaque jour, et les entrées sont retirées du flux lu par Zapier pour éviter tout doublon. Rien à faire.\n\n"
+           f"Première entrée reprise par Make : {e['date']}\n\n"
+           f"Tant que ce ticket existe, ouvert ou fermé, Make reste le seul publieur ; le retour à Zapier se fait par une session (ops/PILOTAGE.md). Journal : #{numero}.")
+    if not geler_flux(liste):
+        print("secours : le flux lu par Zapier porte encore l'entrée, envoi reporté au prochain passage")
+        return publies
+    posts = lire_compte()  # relu après le gel : Zapier a pu publier entre-temps
+    for e in a_secourir(file, [("Instagram", *r) for r in controler(file, posts, maintenant, timedelta(0))], posts, maintenant, True, deja):
+        if e["id"] not in {x["id"] for x in liste}:
+            continue
+        marque = f"[{e['date']} {e['id']}]"
+        gh("issue", "comment", numero, "--body", f"{marque} SECOURS : envoi à Make")
+        reponse = publier_secours(e)
+        print(f"Instagram {e['date']} {e['id']} : SECOURS : {reponse}")
+        gh("issue", "comment", numero, "--body", f"{marque} REPONSE DE MAKE : {reponse}")
+        if reponse.startswith("PUBLIE"):
+            publies.add(e["id"])
+    return publies
+
+
 def relancer_flux(file, maintenant):
     """Si l'entrée Instagram du jour manque dans le flux du site après 5 h UTC, relance la tâche qui l'écrit."""
     jour = [e for e in file if e["date"] == f"{maintenant:%Y-%m-%d}"]
@@ -170,9 +300,11 @@ def main():
     maintenant = datetime.fromisoformat(os.environ["MAINTENANT"]) if os.environ.get("MAINTENANT") else datetime.now(timezone.utc)
     file_pin = json.load(open(os.path.join(os.path.dirname(sys.argv[1]), "pinterest-file.json"), encoding="utf-8"))
 
-    deja, numero = "", None
+    deja, numero, make = "", None, False
     if not a_blanc:
-        relancer_flux(file, maintenant)
+        make = bool(bascule())
+        if not make:
+            relancer_flux(file, maintenant)
         numeros = ouverts(JOURNAL)
         if numeros:
             numero = numeros[0]
@@ -186,8 +318,9 @@ def main():
 
     resultats = []
     # Instagram : le compte n'est lu que s'il reste une entrée sans OK (chaque lecture compte dans le quota Make)
-    if a_blanc or any(not note(e) for e, _ in a_suivre(file, maintenant)):
-        resultats += [("Instagram", *r) for r in controler(file, lire_compte(a_blanc), maintenant)]
+    delai = timedelta(0) if make else DELAI_OK
+    if a_blanc or any(not note(e) for e, _ in a_suivre(file, maintenant, delai)):
+        resultats += [("Instagram", *r) for r in controler(file, lire_compte(a_blanc), maintenant, delai)]
     try:
         if pin_blanc or (not a_blanc and any(not note(dict(e, date=j.isoformat(), id=f"pinterest-{l}-{e['id']}")) for j, l, e in epingles_prevues(file_pin, maintenant))):
             flux = open(pin_blanc, encoding="utf-8", errors="replace").read() if pin_blanc else lire(PIN_COMPTE)
@@ -206,18 +339,22 @@ def main():
         for reseau, e, etat, detail in resultats:
             if etat == "MANQUE":
                 print("   cause probable :", cause_instagram(e) if reseau == "Instagram" else cause_pinterest(e))
+            if reseau == "Instagram" and etat != "OK":
+                d = demande_secours(e)
+                print("   secours : Make recevrait", d and {**d, "caption": d["caption"][:40] + "…"})
         return
+    publies = secourir(file, resultats, maintenant, make, deja, numero)
     for reseau, e, etat, detail in resultats:
         marque = f"[{e['date']} {e['id']}] {etat}"
         panne = f"Panne : {reseau} photo non publié ({e['date']}, {e['id']})"
-        if etat == "ATTENTE" or marque in deja:
+        if etat == "ATTENTE" or marque in deja or (reseau == "Instagram" and e["id"] in publies):
             continue
         gh("issue", "comment", numero, "--body", f"{marque} : {detail}")
         if etat == "MANQUE" and not ouverts(panne):
-            cause = cause_instagram(e) if reseau == "Instagram" else cause_pinterest(e)
+            cause = cause_instagram(e, make) if reseau == "Instagram" else cause_pinterest(e)
             gh("issue", "create", "--title", panne, "--body",
                f"{ALERTE} : une publication prévue n'est pas parue.\n\n- Date prévue : {e['date']}\n- Réseau : {reseau}\n- Publication : {e.get('titre') or e.get('nom')} ({e['id']})\n"
-               f"- Constat : {detail}\n- Cause probable : {cause}.\n\nJournal : #{numero}. Secours Instagram éteint et marche à suivre : equipe/instagram/plan-2027.md. Ce ticket se ferme seul si la publication paraît dans les 2 jours.")
+               f"- Constat : {detail}\n- Cause probable : {cause}.\n\nJournal : #{numero}. Secours Instagram : Make prend le relais seul 6 h après l'heure (ticket « Bascule »). Ce ticket se ferme seul si la publication paraît dans les 2 jours.")
         if etat == "OK":
             for n in ouverts(panne):
                 gh("issue", "close", n, "--comment", f"Parue depuis : {detail}")
