@@ -1,9 +1,11 @@
 name: File Pinterest
 on:
   schedule:
-    - cron: "20 6 * * *"
-    - cron: "20 16 * * *"
+    # toutes les heures : les tâches planifiées de GitHub partent avec 4 à 8 heures de retard (mesuré du 27 au 31/12/2026)
+    - cron: "23 * * * *"
   workflow_dispatch:
+concurrency:
+  group: flux-pinterest-instagram
 permissions:
   contents: write
 jobs:
