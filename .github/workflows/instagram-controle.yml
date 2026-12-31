@@ -1,12 +1,15 @@
 name: Contrôle Instagram photo
+# Alerte Instagram et Pinterest. Passages nombreux : les tâches planifiées de GitHub partent avec plusieurs heures de retard.
 on:
   schedule:
-    - cron: "40 9 * * *"
-    - cron: "40 17 * * *"
+    - cron: "40 */2 * * *"
   workflow_dispatch:
 permissions:
   contents: read
   issues: write
+  actions: write
+concurrency:
+  group: controle-publications
 jobs:
   controle:
     runs-on: ubuntu-latest
@@ -16,12 +19,13 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-      - name: Chaque publication prévue est-elle sur le compte ?
+      - name: Chaque publication prévue est-elle sur Instagram et sur Pinterest ?
         env:
           MAKE_IG_LECTURE: ${{ secrets.MAKE_IG_LECTURE }}
         run: python3 .github/instagram-controle.py .github/instagram-file.json
       - name: Signaler un contrôle non exécuté
         if: failure()
         run: |
-          gh issue create --title "Panne : contrôle Instagram photo non exécuté ($(date -u +%F))" \
-            --body "Le contrôle n'a pas pu lire le compte : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          titre="Panne : contrôle des publications photo non exécuté ($(date -u +%F))"
+          gh issue list --state open --limit 100 --json title -q '.[].title' | grep -qxF "$titre" || gh issue create --title "$titre" \
+            --body "@${GITHUB_REPOSITORY_OWNER} : le contrôle n'a pas pu lire le compte Instagram. Cause probable : quota Make du mois atteint ou connexion Facebook de Make expirée. Les publications de ce jour ne sont pas vérifiées. Passage : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
