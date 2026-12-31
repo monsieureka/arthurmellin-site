@@ -13,7 +13,7 @@ import html, json, os, re, subprocess, sys, urllib.request
 from datetime import date, datetime, time, timedelta, timezone
 
 DEBUT = "2026-12-31"           # premier jour contrôlé sur Instagram
-DEBUT_PIN = "2027-01-01"       # premier jour contrôlé sur Pinterest
+DEBUT_PIN = "2026-12-29"       # premier jour contrôlé sur Pinterest
 DELAI_OK = timedelta(hours=3)  # après 5 h UTC, temps laissé au publieur
 DELAI_MANQUE = timedelta(hours=11)
 DELAI_PIN = timedelta(hours=40)  # depuis 0 h UTC du jour : Pinterest relève le flux une fois par jour
