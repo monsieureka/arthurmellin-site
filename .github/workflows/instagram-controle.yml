@@ -1,0 +1,27 @@
+name: Contrôle Instagram photo
+on:
+  schedule:
+    - cron: "40 9 * * *"
+    - cron: "40 17 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chaque publication prévue est-elle sur le compte ?
+        env:
+          MAKE_IG_LECTURE: ${{ secrets.MAKE_IG_LECTURE }}
+        run: python3 .github/instagram-controle.py .github/instagram-file.json
+      - name: Signaler un contrôle non exécuté
+        if: failure()
+        run: |
+          gh issue create --title "Panne : contrôle Instagram photo non exécuté ($(date -u +%F))" \
+            --body "Le contrôle n'a pas pu lire le compte : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
